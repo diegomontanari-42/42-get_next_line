@@ -112,11 +112,10 @@ char	*create_buffer(int fd, char *buffer)
 			return (null_free((void *)&tmp, NULL, 1, 0));
 		readed_bytes = read(fd, &buffer[ft_strncpy(buffer, tmp,
 					ft_strlen(tmp))], BUFFER_SIZE);
-		if (readed_bytes <= 0)
-		{
-			free(buffer);
-			return (tmp);
-		}
+		if (readed_bytes < 0)
+			return (null_free((void *)&tmp, (void *)&buffer, 1, 1));
+		if (readed_bytes == 0)
+			return (free(buffer), tmp);
 		free(tmp);
 	}
 	return (buffer);
@@ -133,8 +132,6 @@ char	*get_next_line(int fd)
 	{
 		line = extract_line(buffer);
 		buffer = fix_buffer(buffer);
-		if (!buffer)
-			buffer = create_buffer(fd, buffer);
 		return (line);
 	}
 	buffer = create_buffer(fd, buffer);
